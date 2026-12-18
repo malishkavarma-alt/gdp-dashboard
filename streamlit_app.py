@@ -1,151 +1,120 @@
 import streamlit as st
-import pandas as pd
-import math
-from pathlib import Path
+from openai import OpenAI
+from hindsight_client import Hindsight
 
-# Set the title and favicon that appear in the Browser's tab bar.
-st.set_page_config(
-    page_title='GDP dashboard',
-    page_icon=':earth_americas:', # This is an emoji shortcode. Could be a URL too.
-)
+st.set_page_config(page_title="AuraSEO • Memory & Citation Agent", page_icon="✨", layout="wide")
 
-# -----------------------------------------------------------------------------
-# Declare some useful functions.
+st.markdown("""
+<style>
+    .stApp { background: linear-gradient(135deg, #FDFBFB 0%, #F4F0FF 50%, #EDF9F6 100%); color: #2D3142; }
+    section[data-testid="stSidebar"] { background-color: #F7F5FF; border-right: 1px solid #E5DEFF; }
+    .pastel-card { background: #FFFFFF; border-radius: 16px; padding: 20px; border: 1px solid #EAE6FF; box-shadow: 0 4px 14px rgba(139, 128, 249, 0.08); margin-bottom: 16px; }
+    .badge-mint { background-color: #DDF7EE; color: #1B6B50; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+    .badge-peach { background-color: #FFE8DF; color: #9C4221; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+    .stButton>button { background: linear-gradient(90deg, #9B8AFB 0%, #7F9CF5 100%); color: white; border: none; border-radius: 12px; padding: 0.5rem 1.2rem; font-weight: 600; }
+</style>
+""", unsafe_allow_html=True)
 
-@st.cache_data
-def get_gdp_data():
-    """Grab GDP data from a CSV file.
+st.markdown("""
+<div class="pastel-card" style="background: linear-gradient(90deg, #EFE9FF 0%, #E6F7F2 100%);">
+    <h1 style="margin:0; color:#2D3142;">✨ AuraSEO — Longitudinal Memory & AI Citation Agent</h1>
+    <p style="margin:6px 0 0 0; color:#5A607F;">Powered by <b>Hindsight Agent Memory</b> • Tracks ranking history, competitor shifts & AI search citations over time.</p>
+</div>
+""", unsafe_allow_html=True)
 
-    This uses caching to avoid having to read the file every time. If we were
-    reading from an HTTP endpoint instead of a file, it's a good idea to set
-    a maximum age to the cache with the TTL argument: @st.cache_data(ttl='1d')
-    """
+m1, m2, m3, m4 = st.columns(4)
+m1.metric("Tracked Pages", "14 URLs", "+2 this week")
+m2.metric("AI Citation Rate", "68%", "+35% after tables")
+m3.metric("Avg. SERP Rank", "#2.4", "+1.8 spots")
+m4.metric("Memory Bank", "Active", "Hindsight Cloud")
 
-    # Instead of a CSV on disk, you could read from an HTTP endpoint here too.
-    DATA_FILENAME = Path(__file__).parent/'data/gdp_data.csv'
-    raw_gdp_df = pd.read_csv(DATA_FILENAME)
+with st.sidebar:
+    st.markdown("### 🔑 Connect Keys")
+    hs_key = st.text_input("Hindsight API Key", type="password")
+    groq_key = st.text_input("Groq API Key", type="password")
+    bank_id = st.text_input("Memory Bank ID", value="auraseo-prod")
 
-    MIN_YEAR = 1960
-    MAX_YEAR = 2022
-
-    # The data above has columns like:
-    # - Country Name
-    # - Country Code
-    # - [Stuff I don't care about]
-    # - GDP for 1960
-    # - GDP for 1961
-    # - GDP for 1962
-    # - ...
-    # - GDP for 2022
-    #
-    # ...but I want this instead:
-    # - Country Name
-    # - Country Code
-    # - Year
-    # - GDP
-    #
-    # So let's pivot all those year-columns into two: Year and GDP
-    gdp_df = raw_gdp_df.melt(
-        ['Country Code'],
-        [str(x) for x in range(MIN_YEAR, MAX_YEAR + 1)],
-        'Year',
-        'GDP',
-    )
-
-    # Convert years from string to integers
-    gdp_df['Year'] = pd.to_numeric(gdp_df['Year'])
-
-    return gdp_df
-
-gdp_df = get_gdp_data()
-
-# -----------------------------------------------------------------------------
-# Draw the actual page
-
-# Set the title that appears at the top of the page.
-'''
-# :earth_americas: GDP dashboard
-
-Browse GDP data from the [World Bank Open Data](https://data.worldbank.org/) website. As you'll
-notice, the data only goes to 2022 right now, and datapoints for certain years are often missing.
-But it's otherwise a great (and did I mention _free_?) source of data.
-'''
-
-# Add some spacing
-''
-''
-
-min_value = gdp_df['Year'].min()
-max_value = gdp_df['Year'].max()
-
-from_year, to_year = st.slider(
-    'Which years are you interested in?',
-    min_value=min_value,
-    max_value=max_value,
-    value=[min_value, max_value])
-
-countries = gdp_df['Country Code'].unique()
-
-if not len(countries):
-    st.warning("Select at least one country")
-
-selected_countries = st.multiselect(
-    'Which countries would you like to view?',
-    countries,
-    ['DEU', 'FRA', 'GBR', 'BRA', 'MEX', 'JPN'])
-
-''
-''
-''
-
-# Filter the data
-filtered_gdp_df = gdp_df[
-    (gdp_df['Country Code'].isin(selected_countries))
-    & (gdp_df['Year'] <= to_year)
-    & (from_year <= gdp_df['Year'])
-]
-
-st.header('GDP over time', divider='gray')
-
-''
-
-st.line_chart(
-    filtered_gdp_df,
-    x='Year',
-    y='GDP',
-    color='Country Code',
-)
-
-''
-''
-
-
-first_year = gdp_df[gdp_df['Year'] == from_year]
-last_year = gdp_df[gdp_df['Year'] == to_year]
-
-st.header(f'GDP in {to_year}', divider='gray')
-
-''
-
-cols = st.columns(4)
-
-for i, country in enumerate(selected_countries):
-    col = cols[i % len(cols)]
-
-    with col:
-        first_gdp = first_year[first_year['Country Code'] == country]['GDP'].iat[0] / 1000000000
-        last_gdp = last_year[last_year['Country Code'] == country]['GDP'].iat[0] / 1000000000
-
-        if math.isnan(first_gdp):
-            growth = 'n/a'
-            delta_color = 'off'
+    st.divider()
+    st.markdown("### 🌱 Seed Historical Timeline")
+    if st.button("Load 6-Month SEO Memory", use_container_width=True):
+        if not hs_key:
+            st.error("Add your Hindsight API Key above first.")
         else:
-            growth = f'{last_gdp / first_gdp:,.2f}x'
-            delta_color = 'normal'
+            hs = Hindsight(base_url="https://hindsight.ai", api_key=hs_key)
+            events = [
+                ("2026-07-10T10:00:00Z", "Page /api-guide: Added structured benchmark comparison table + 4 outbound citations. Rank jumped #6 -> #2 and AI citation rate rose 35%."),
+                ("2026-09-15T10:00:00Z", "Page /cloud-security: Stuffed 12 extra keywords into H2 headers. Rank dropped #2 -> #4 and lost AI overview citation."),
+                ("2026-11-12T10:00:00Z", "Competitor AcmeCloud updated /security-benchmarks with 2026 latency charts, overtaking /cloud-security for #2 spot.")
+            ]
+            for ts, text in events:
+                hs.retain(bank_id=bank_id, content=text, timestamp=ts)
+            st.success("Retained 6 months of history!")
 
-        st.metric(
-            label=f'{country} GDP',
-            value=f'{last_gdp:,.0f}B',
-            delta=growth,
-            delta_color=delta_color
-        )
+tab1, tab2, tab3 = st.tabs(["⚡ Before vs. After Diagnosis", "📅 Optimization Memory Timeline", "💾 Log New Experiment"])
+
+with tab1:
+    c1, c2 = st.columns(2)
+    target_url = c1.text_input("Target Page URL", value="/cloud-security")
+    issue = c2.text_input("Observed Ranking / Citation Shift", value="Dropped from #2 to #5 and lost AI citations")
+
+    if st.button("✨ Run Side-by-Side Comparison"):
+        if not hs_key or not groq_key:
+            st.warning("Enter both Hindsight and Groq API keys in the left sidebar.")
+        else:
+            groq = OpenAI(base_url="https://groq.com", api_key=groq_key)
+            hs = Hindsight(base_url="https://hindsight.ai", api_key=hs_key)
+
+            col_left, col_right = st.columns(2)
+            with col_left:
+                st.markdown('<div class="pastel-card"><span class="badge-peach">❌ Stateless LLM (No Memory)</span><h4>Generic One-Shot Audit</h4></div>', unsafe_allow_html=True)
+                with st.spinner("Generating stateless response..."):
+                    res_no_mem = groq.chat.completions.create(
+                        model="openai/gpt-oss-120b",
+                        messages=[{"role": "user", "content": f"Page {target_url} has issue: {issue}. Give 2 quick SEO fixes."}]
+                    )
+                    st.info(res_no_mem.choices[0].message.content)
+
+            with col_right:
+                st.markdown('<div class="pastel-card"><span class="badge-mint">✅ AuraSEO + Hindsight Memory</span><h4>History-Backed Strategy</h4></div>', unsafe_allow_html=True)
+                with st.spinner("Recalling domain history & reflecting..."):
+                    recalled = hs.recall(bank_id=bank_id, query=f"Past edits, rank drops, AI citations, competitors for {target_url}")
+                    reflection = hs.reflect(bank_id=bank_id, query=f"Why did {target_url} have '{issue}' and what worked previously on our site?")
+                    prompt = f"Target: {target_url} | Issue: {issue}\nReflection: {reflection}\nHistory: {recalled}\nGive a concrete SEO & AI citation fix based strictly on what worked or failed in our past history."
+                    res_mem = groq.chat.completions.create(
+                        model="openai/gpt-oss-120b",
+                        messages=[{"role": "user", "content": prompt}]
+                    )
+                    st.success(res_mem.choices[0].message.content)
+                    with st.expander("🧠 Inspect Recalled Hindsight Memories"):
+                        st.write(recalled)
+
+with tab2:
+    st.markdown("""
+    <div class="pastel-card">
+        <span class="badge-mint">Jul 10, 2026 • WIN (+35% AI Citations)</span>
+        <h4>/api-guide — Added Benchmark Table & Outbound Citations</h4>
+        <p>Rank jumped <b>#6 → #2</b>. Hindsight consolidated this into a positive domain pattern.</p>
+    </div>
+    <div class="pastel-card">
+        <span class="badge-peach">Sep 15, 2026 • REGRESSION (-2 Spots)</span>
+        <h4>/cloud-security — Keyword Stuffing in H2 Headers</h4>
+        <p>Rank dropped <b>#2 → #4</b> and lost AI Overview citation. Flagged as a negative pattern.</p>
+    </div>
+    <div class="pastel-card">
+        <span class="badge-peach">Nov 12, 2026 • COMPETITOR MOVE</span>
+        <h4>AcmeCloud published 2026 latency charts</h4>
+        <p>Competitor overtook <code>/cloud-security</code> for #2 by adding fresh structured benchmarks.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+with tab3:
+    st.markdown('<div class="pastel-card"><h4>Record a New Optimization into Hindsight</h4><p>Every change you log becomes future memory for the agent.</p></div>', unsafe_allow_html=True)
+    log_url = st.text_input("Page Edited", value="/cloud-security", key="log_url")
+    log_action = st.text_input("Change & Outcome", value="Added 2026 latency benchmark table + 4 citations; regained #2 spot")
+    if st.button("💾 Retain in Hindsight"):
+        if not hs_key:
+            st.error("Add your Hindsight API Key in the sidebar.")
+        else:
+            hs = Hindsight(base_url="https://hindsight.ai", api_key=hs_key)
+            hs.retain(bank_id=bank_id, content=f"Page {log_url}: {log_action}")
+            st.success("Retained! Refresh or run a new diagnosis to see the agent use this memory.")
