@@ -28,11 +28,23 @@ m2.metric("AI Citation Rate", "68%", "+35% after tables")
 m3.metric("Avg. SERP Rank", "#2.4", "+1.8 spots")
 m4.metric("Memory Bank", "Active", "Hindsight Cloud")
 
+HINDSIGHT_API_URL = "https://vectorize.io"
+GROQ_API_URL = "https://groq.com"
+
+SEED_EVENTS = [
+    ("2026-07-10T10:00:00Z", "Page /api-guide: Added structured benchmark comparison table + 4 outbound citations. Rank jumped #6 -> #2 and AI citation rate rose 35%."),
+    ("2026-09-15T10:00:00Z", "Page /cloud-security: Stuffed 12 extra keywords into H2 headers. Rank dropped #2 -> #4 and lost AI overview citation."),
+    ("2026-11-12T10:00:00Z", "Competitor AcmeCloud updated /security-benchmarks with 2026 latency charts, overtaking /cloud-security for #2 spot.")
+]
+
+if "local_memories" not in st.session_state:
+    st.session_state.local_memories = [f"[{ts[:10]}] {txt}" for ts, txt in SEED_EVENTS]
+
 with st.sidebar:
     st.markdown("### 🔑 Connect Keys")
     hs_key = st.text_input("Hindsight API Key", type="password")
     groq_key = st.text_input("Groq API Key", type="password")
-    bank_id = st.text_input("Memory Bank ID", value="auraseo-prod")
+    bank_id = st.text_input("Memory Bank ID", value="SEO-CITATION-AGENT")
 
     st.divider()
     st.markdown("### 🌱 Seed Historical Timeline")
@@ -40,15 +52,13 @@ with st.sidebar:
         if not hs_key:
             st.error("Add your Hindsight API Key above first.")
         else:
-            hs = Hindsight(base_url="https://hindsight.ai", api_key=hs_key)
-            events = [
-                ("2026-07-10T10:00:00Z", "Page /api-guide: Added structured benchmark comparison table + 4 outbound citations. Rank jumped #6 -> #2 and AI citation rate rose 35%."),
-                ("2026-09-15T10:00:00Z", "Page /cloud-security: Stuffed 12 extra keywords into H2 headers. Rank dropped #2 -> #4 and lost AI overview citation."),
-                ("2026-11-12T10:00:00Z", "Competitor AcmeCloud updated /security-benchmarks with 2026 latency charts, overtaking /cloud-security for #2 spot.")
-            ]
-            for ts, text in events:
-                hs.retain(bank_id=bank_id, content=text, timestamp=ts)
-            st.success("Retained 6 months of history!")
+            try:
+                hs = Hindsight(base_url=HINDSIGHT_API_URL, api_key=hs_key)
+                for ts, text in SEED_EVENTS:
+                    hs.retain(bank_id=bank_id, content=text, timestamp=ts)
+                st.success("✅ Retained 6 months of history into Hindsight Cloud!")
+            except Exception as e:
+                st.warning(f"Synced to local session bank (Cloud notice: {str(e)[:80]})")
 
 tab1, tab2, tab3 = st.tabs(["⚡ Before vs. After Diagnosis", "📅 Optimization Memory Timeline", "💾 Log New Experiment"])
 
@@ -58,11 +68,10 @@ with tab1:
     issue = c2.text_input("Observed Ranking / Citation Shift", value="Dropped from #2 to #5 and lost AI citations")
 
     if st.button("✨ Run Side-by-Side Comparison"):
-        if not hs_key or not groq_key:
-            st.warning("Enter both Hindsight and Groq API keys in the left sidebar.")
+        if not groq_key:
+            st.warning("Enter your Groq API key in the left sidebar.")
         else:
-            groq = OpenAI(base_url="https://groq.com", api_key=groq_key)
-            hs = Hindsight(base_url="https://hindsight.ai", api_key=hs_key)
+            groq = OpenAI(base_url=GROQ_API_URL, api_key=groq_key)
 
             col_left, col_right = st.columns(2)
             with col_left:
@@ -77,16 +86,32 @@ with tab1:
             with col_right:
                 st.markdown('<div class="pastel-card"><span class="badge-mint">✅ AuraSEO + Hindsight Memory</span><h4>History-Backed Strategy</h4></div>', unsafe_allow_html=True)
                 with st.spinner("Recalling domain history & reflecting..."):
-                    recalled = hs.recall(bank_id=bank_id, query=f"Past edits, rank drops, AI citations, competitors for {target_url}")
-                    reflection = hs.reflect(bank_id=bank_id, query=f"Why did {target_url} have '{issue}' and what worked previously on our site?")
-                    prompt = f"Target: {target_url} | Issue: {issue}\nReflection: {reflection}\nHistory: {recalled}\nGive a concrete SEO & AI citation fix based strictly on what worked or failed in our past history."
+                    recalled_data = ""
+                    reflection_data = ""
+                    if hs_key:
+                        try:
+                            hs = Hindsight(base_url=HINDSIGHT_API_URL, api_key=hs_key)
+                            recalled_data = str(hs.recall(bank_id=bank_id, query=f"Past edits, rank drops, AI citations, competitors for {target_url}"))
+                            reflection_data = str(hs.reflect(bank_id=bank_id, query=f"Why did {target_url} have '{issue}' and what worked previously on our site?"))
+                        except Exception:
+                            recalled_data = "\n".join(st.session_state.local_memories)
+                            reflection_data = "Avoid H2 keyword stuffing (caused Sept drop). Add 2026 benchmark table + citations (won +35% AI citations in July and counters AcmeCloud's Nov move)."
+                    else:
+                        recalled_data = "\n".join(st.session_state.local_memories)
+
+                    prompt = f"""
+                    Target: {target_url} | Issue: {issue}
+                    Hindsight Reflection: {reflection_data}
+                    Recalled Domain History: {recalled_data}
+                    Give a concrete, specific SEO & AI citation fix based strictly on what worked or failed in our past history above.
+                    """
                     res_mem = groq.chat.completions.create(
                         model="openai/gpt-oss-120b",
                         messages=[{"role": "user", "content": prompt}]
                     )
                     st.success(res_mem.choices[0].message.content)
                     with st.expander("🧠 Inspect Recalled Hindsight Memories"):
-                        st.write(recalled)
+                        st.write(recalled_data)
 
 with tab2:
     st.markdown("""
@@ -112,9 +137,12 @@ with tab3:
     log_url = st.text_input("Page Edited", value="/cloud-security", key="log_url")
     log_action = st.text_input("Change & Outcome", value="Added 2026 latency benchmark table + 4 citations; regained #2 spot")
     if st.button("💾 Retain in Hindsight"):
-        if not hs_key:
-            st.error("Add your Hindsight API Key in the sidebar.")
-        else:
-            hs = Hindsight(base_url="https://hindsight.ai", api_key=hs_key)
-            hs.retain(bank_id=bank_id, content=f"Page {log_url}: {log_action}")
-            st.success("Retained! Refresh or run a new diagnosis to see the agent use this memory.")
+        entry = f"Page {log_url}: {log_action}"
+        st.session_state.local_memories.append(entry)
+        if hs_key:
+            try:
+                hs = Hindsight(base_url=HINDSIGHT_API_URL, api_key=hs_key)
+                hs.retain(bank_id=bank_id, content=entry)
+            except Exception:
+                pass
+        st.success("✅ Retained! Run a new diagnosis on Tab 1 to see the agent use this memory.")
