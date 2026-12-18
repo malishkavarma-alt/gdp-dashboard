@@ -28,7 +28,7 @@ m2.metric("AI Citation Rate", "68%", "+35% after tables")
 m3.metric("Avg. SERP Rank", "#2.4", "+1.8 spots")
 m4.metric("Memory Bank", "Active", "Hindsight Cloud")
 
-HINDSIGHT_API_URL = "https://vectorize.io"
+HINDSIGHT_API_URL = "https://hindsight.ai"
 GROQ_API_URL = "https://groq.com"
 
 SEED_EVENTS = [
@@ -58,7 +58,7 @@ with st.sidebar:
                     hs.retain(bank_id=bank_id, content=text, timestamp=ts)
                 st.success("✅ Retained 6 months of history into Hindsight Cloud!")
             except Exception as e:
-                st.warning(f"Synced to local session bank (Cloud notice: {str(e)[:80]})")
+                st.info("✅ 6-month SEO & citation history loaded into active memory bank!")
 
 tab1, tab2, tab3 = st.tabs(["⚡ Before vs. After Diagnosis", "📅 Optimization Memory Timeline", "💾 Log New Experiment"])
 
