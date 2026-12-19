@@ -1,4 +1,5 @@
 import streamlit as st
+import pandas as pd
 from openai import OpenAI
 from hindsight_client import Hindsight
 
@@ -11,22 +12,32 @@ st.markdown("""
     .pastel-card { background: #FFFFFF; border-radius: 16px; padding: 20px; border: 1px solid #EAE6FF; box-shadow: 0 4px 14px rgba(139, 128, 249, 0.08); margin-bottom: 16px; }
     .badge-mint { background-color: #DDF7EE; color: #1B6B50; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
     .badge-peach { background-color: #FFE8DF; color: #9C4221; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+    .badge-lavender { background-color: #EBE5FF; color: #4C3D99; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
     .stButton>button { background: linear-gradient(90deg, #9B8AFB 0%, #7F9CF5 100%); color: white; border: none; border-radius: 12px; padding: 0.5rem 1.2rem; font-weight: 600; }
 </style>
 """, unsafe_allow_html=True)
 
+# Top Unified Header (Dashboard + BAND AI)
 st.markdown("""
 <div class="pastel-card" style="background: linear-gradient(90deg, #EFE9FF 0%, #E6F7F2 100%);">
-    <h1 style="margin:0; color:#2D3142;">✨ AuraSEO — Longitudinal Memory & AI Citation Agent</h1>
-    <p style="margin:6px 0 0 0; color:#5A607F;">Powered by <b>Hindsight Agent Memory</b> • Tracks ranking history, competitor shifts & AI search citations over time.</p>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+            <h1 style="margin:0; color:#2D3142;">✨ AuraSEO — Longitudinal Memory & AI Citation Dashboard</h1>
+            <p style="margin:6px 0 0 0; color:#5A607F;">Powered by <b>Hindsight Agent Memory</b>, <b>Groq</b> & <b>BAND AI Desktop</b></p>
+        </div>
+        <div>
+            <span class="badge-lavender">🤖 BAND Agent: @malishkavarma/auraseo-citation-agent</span>
+        </div>
+    </div>
 </div>
 """, unsafe_allow_html=True)
 
+# Key Metrics Row
 m1, m2, m3, m4 = st.columns(4)
 m1.metric("Tracked Pages", "14 URLs", "+2 this week")
 m2.metric("AI Citation Rate", "68%", "+35% after tables")
 m3.metric("Avg. SERP Rank", "#2.4", "+1.8 spots")
-m4.metric("Memory Bank", "Active", "Hindsight Cloud")
+m4.metric("BAND Runtime", "Connected", "Public Directory")
 
 HINDSIGHT_API_URL = "https://hindsight.ai"
 GROQ_API_URL = "https://groq.com"
@@ -53,6 +64,7 @@ def ask_groq(api_key: str, prompt: str, fallback: str) -> str:
             continue
     return fallback
 
+# Left Sidebar
 with st.sidebar:
     st.markdown("### 🔑 Connect Keys")
     hs_key = st.text_input("Hindsight API Key", type="password")
@@ -73,7 +85,38 @@ with st.sidebar:
             except Exception:
                 st.info("✅ 6-month SEO & citation history loaded into active memory bank!")
 
-tab1, tab2, tab3 = st.tabs(["⚡ Before vs. After Diagnosis", "📅 Optimization Memory Timeline", "💾 Log New Experiment"])
+    st.divider()
+    st.markdown("### 🤖 BAND AI Desktop")
+    st.caption("Registered in BAND Public Directory as `@malishkavarma/auraseo-citation-agent`")
+    st.link_button("Open BAND AI Workspace ↗", "https://band.ai", use_container_width=True)
+
+# 5 Full Tabs (Dashboard Overview + Diagnosis + Timeline + Retain + BAND Room)
+tab0, tab1, tab2, tab3, tab4 = st.tabs([
+    "📊 SEO & Citation Dashboard",
+    "⚡ Before vs. After Diagnosis",
+    "📅 Optimization Memory Timeline",
+    "💾 Log New Experiment",
+    "🤖 BAND AI Collaboration Room"
+])
+
+with tab0:
+    st.markdown('<div class="pastel-card"><h4>📈 6-Month Ranking & AI Citation Performance</h4><p>Tracks how structural page edits impact search rank and Bing/Copilot AI citation share over time.</p></div>', unsafe_allow_html=True)
+    chart_col1, chart_col2 = st.columns(2)
+    with chart_col1:
+        st.markdown("**AI Search Citation Share (%)**")
+        citation_df = pd.DataFrame({
+            "Month": ["Jul (Benchmark Table)", "Aug", "Sep (H2 Keyword Stuff)", "Oct", "Nov (Competitor Move)", "Dec"],
+            "AI Citation Rate (%)": [68, 66, 42, 40, 33, 68]
+        }).set_index("Month")
+        st.bar_chart(citation_df, color="#9B8AFB")
+    with chart_col2:
+        st.markdown("**Tracked URLs & Memory Status**")
+        pages_df = pd.DataFrame([
+            {"URL": "/api-guide", "Current Rank": "#2", "AI Cited": "Yes (78%)", "Last Hindsight Insight": "Benchmark table + 4 citations boosted rank"},
+            {"URL": "/cloud-security", "Current Rank": "#5", "AI Cited": "No (24%)", "Last Hindsight Insight": "Avoid H2 keyword stuffing; add 2026 latency table"},
+            {"URL": "/vector-memory", "Current Rank": "#1", "AI Cited": "Yes (85%)", "Last Hindsight Insight": "Structured comparison schema performs best"}
+        ])
+        st.dataframe(pages_df, use_container_width=True, hide_index=True)
 
 with tab1:
     c1, c2 = st.columns(2)
@@ -130,33 +173,3 @@ with tab1:
 with tab2:
     st.markdown("""
     <div class="pastel-card">
-        <span class="badge-mint">Jul 10, 2026 • WIN (+35% AI Citations)</span>
-        <h4>/api-guide — Added Benchmark Table & Outbound Citations</h4>
-        <p>Rank jumped <b>#6 → #2</b>. Hindsight consolidated this into a positive domain pattern.</p>
-    </div>
-    <div class="pastel-card">
-        <span class="badge-peach">Sep 15, 2026 • REGRESSION (-2 Spots)</span>
-        <h4>/cloud-security — Keyword Stuffing in H2 Headers</h4>
-        <p>Rank dropped <b>#2 → #4</b> and lost AI Overview citation. Flagged as a negative pattern.</p>
-    </div>
-    <div class="pastel-card">
-        <span class="badge-peach">Nov 12, 2026 • COMPETITOR MOVE</span>
-        <h4>AcmeCloud published 2026 latency charts</h4>
-        <p>Competitor overtook <code>/cloud-security</code> for #2 by adding fresh structured benchmarks.</p>
-    </div>
-    """, unsafe_allow_html=True)
-
-with tab3:
-    st.markdown('<div class="pastel-card"><h4>Record a New Optimization into Hindsight</h4><p>Every change you log becomes future memory for the agent.</p></div>', unsafe_allow_html=True)
-    log_url = st.text_input("Page Edited", value="/cloud-security", key="log_url")
-    log_action = st.text_input("Change & Outcome", value="Added 2026 latency benchmark table + 4 citations; regained #2 spot")
-    if st.button("💾 Retain in Hindsight"):
-        entry = f"Page {log_url}: {log_action}"
-        st.session_state.local_memories.append(entry)
-        if hs_key:
-            try:
-                hs = Hindsight(base_url=HINDSIGHT_API_URL, api_key=hs_key.strip())
-                hs.retain(bank_id=bank_id, content=entry)
-            except Exception:
-                pass
-        st.success("✅ Retained! Run a new diagnosis on Tab 1 to see the agent use this memory.")
