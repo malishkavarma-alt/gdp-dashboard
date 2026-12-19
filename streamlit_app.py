@@ -14,11 +14,9 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# Header Banner
 st.title("✨ AuraSEO — Longitudinal Memory & AI Citation Dashboard")
 st.caption("Powered by Hindsight Agent Memory, Groq & BAND AI Desktop • Registered Agent: @malishkavarma/auraseo-citation-agent")
 
-# Key Metrics Row
 m1, m2, m3, m4 = st.columns(4)
 m1.metric("Tracked Pages", "14 URLs", "+2 this week")
 m2.metric("AI Citation Rate", "68%", "+35% after tables")
@@ -52,7 +50,6 @@ def ask_groq(api_key: str, prompt: str, fallback: str) -> str:
     return fallback
 
 
-# Left Sidebar
 with st.sidebar:
     st.subheader("🔑 Connect Keys")
     hs_key = st.text_input("Hindsight API Key", type="password")
@@ -78,7 +75,6 @@ with st.sidebar:
     st.caption("Registered in BAND Public Directory as @malishkavarma/auraseo-citation-agent")
     st.link_button("Open BAND AI Workspace ↗", "https://band.ai", use_container_width=True)
 
-# 5 Unified Tabs
 tab0, tab1, tab2, tab3, tab4 = st.tabs((
     "📊 SEO & Citation Dashboard",
     "⚡ Before vs. After Diagnosis",
@@ -185,3 +181,4 @@ with tab3:
         st.success("✅ Retained! Run a new diagnosis on Tab 2 to see the agent use this memory.")
 
 with tab4:
+    st.subheader("🤖 BAND AI Desktop — Multi-Agent Collaboration Room")
