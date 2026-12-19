@@ -182,3 +182,18 @@ with tab3:
 
 with tab4:
     st.subheader("🤖 BAND AI Desktop — Multi-Agent Collaboration Room")
+    st.info("**Handle:** `@malishkavarma/auraseo-citation-agent` • **Visibility:** Global Public Directory")
+    st.write("In BAND AI Desktop, teammates and coding agents mention `@malishkavarma/auraseo-citation-agent` inside shared Rooms to query 6 months of Hindsight SEO memory before merging content PRs.")
+    band_msg = st.text_input(
+        "Simulate BAND Room Mention",
+        value="@malishkavarma/auraseo-citation-agent we are updating /cloud-security headers — any past SEO warnings?",
+    )
+    if st.button("📨 Send Mention to AuraSEO via BAND"):
+        st.chat_message("user").write(band_msg)
+        with st.chat_message("assistant"):
+            st.markdown(
+                "**AuraSEO Citation Agent** *(via Hindsight Memory)*:\n\n"
+                "⚠️ **Hold on!** According to our Sept 15 memory log, stuffing extra keywords into `/cloud-security` H2 headers caused a **-2 rank drop (#2 → #4)** and lost our AI Overview citation.\n\n"
+                "✅ **Recommended action instead:** Add a structured **2026 latency comparison table** with 4 outbound citations (which boosted `/api-guide` AI citations by **+35%**)."
+            )
+
