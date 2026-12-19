@@ -28,23 +28,23 @@ m4.metric("BAND Runtime", "Connected", "Public Directory")
 HINDSIGHT_API_URL = "https://hindsight.ai"
 GROQ_API_URL = "https://groq.com"
 
-SEED_EVENTS = [
+SEED_EVENTS = (
     ("2026-07-10T10:00:00Z", "Page /api-guide: Added structured benchmark comparison table + 4 outbound citations. Rank jumped #6 -> #2 and AI citation rate rose 35%."),
     ("2026-09-15T10:00:00Z", "Page /cloud-security: Stuffed 12 extra keywords into H2 headers. Rank dropped #2 -> #4 and lost AI overview citation."),
     ("2026-11-12T10:00:00Z", "Competitor AcmeCloud updated /security-benchmarks with 2026 latency charts, overtaking /cloud-security for #2 spot."),
-]
+)
 
 if "local_memories" not in st.session_state:
-    st.session_state.local_memories = [f"[{ts[:10]}] {txt}" for ts, txt in SEED_EVENTS]
+    st.session_state.local_memories = list(f"({ts[:10]}) {txt}" for ts, txt in SEED_EVENTS)
 
 
 def ask_groq(api_key: str, prompt: str, fallback: str) -> str:
     client = OpenAI(base_url=GROQ_API_URL, api_key=api_key.strip())
-    for model_name in ["openai/gpt-oss-120b", "qwen/qwen3-32b", "llama-3.3-70b-versatile"]:
+    for model_name in ("openai/gpt-oss-120b", "qwen/qwen3-32b", "llama-3.3-70b-versatile"):
         try:
             res = client.chat.completions.create(
                 model=model_name,
-                messages=[{"role": "user", "content": prompt}],
+                messages=list(({"role": "user", "content": prompt},)),
             )
             return res.choices[0].message.content
         except Exception:
@@ -79,13 +79,13 @@ with st.sidebar:
     st.link_button("Open BAND AI Workspace ↗", "https://band.ai", use_container_width=True)
 
 # 5 Unified Tabs
-tab0, tab1, tab2, tab3, tab4 = st.tabs([
+tab0, tab1, tab2, tab3, tab4 = st.tabs((
     "📊 SEO & Citation Dashboard",
     "⚡ Before vs. After Diagnosis",
     "📅 Optimization Memory Timeline",
     "💾 Log New Experiment",
     "🤖 BAND AI Collaboration Room",
-])
+))
 
 with tab0:
     st.subheader("📈 6-Month Ranking & AI Citation Performance")
@@ -94,17 +94,17 @@ with tab0:
     with chart_col1:
         st.markdown("**AI Search Citation Share (%)**")
         citation_df = pd.DataFrame({
-            "Month": ["Jul (Table)", "Aug", "Sep (H2 Stuff)", "Oct", "Nov (Competitor)", "Dec"],
-            "AI Citation Rate (%)":,
+            "Month": list(("Jul (Table)", "Aug", "Sep (H2 Stuff)", "Oct", "Nov (Competitor)", "Dec")),
+            "AI Citation Rate (%)": list((68, 66, 42, 40, 33, 68)),
         }).set_index("Month")
         st.bar_chart(citation_df, color="#9B8AFB")
     with chart_col2:
         st.markdown("**Tracked URLs & Memory Status**")
-        pages_df = pd.DataFrame([
+        pages_df = pd.DataFrame((
             {"URL": "/api-guide", "Rank": "#2", "AI Cited": "Yes (78%)", "Hindsight Insight": "Benchmark table + 4 citations boosted rank"},
             {"URL": "/cloud-security", "Rank": "#5", "AI Cited": "No (24%)", "Hindsight Insight": "Avoid H2 keyword stuffing; add latency table"},
             {"URL": "/vector-memory", "Rank": "#1", "AI Cited": "Yes (85%)", "Hindsight Insight": "Structured comparison schema performs best"},
-        ])
+        ))
         st.dataframe(pages_df, use_container_width=True, hide_index=True)
 
 with tab1:
